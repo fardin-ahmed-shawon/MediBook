@@ -1,12 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { mockDoctors } from '../../utils/mockData';
 import Swal from 'sweetalert2';
 
 const BookAppointment = () => {
   const { user } = useAuth();
+  const location = useLocation();
+  const selectedDoctor = location.state?.selectedDoctor;
+
   const [formData, setFormData] = useState({
-    doctorId: '',
+    doctorId: selectedDoctor ? selectedDoctor.id : '',
     date: '',
     time: '',
     type: 'Consultation',
@@ -14,6 +18,13 @@ const BookAppointment = () => {
   });
   const [availableSlots, setAvailableSlots] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (selectedDoctor) {
+      setFormData(prev => ({ ...prev, doctorId: selectedDoctor.id }));
+      handleDoctorChange({ target: { value: selectedDoctor.id } });
+    }
+  }, [selectedDoctor]);
 
   const handleDoctorChange = (e) => {
     const doctorId = parseInt(e.target.value);

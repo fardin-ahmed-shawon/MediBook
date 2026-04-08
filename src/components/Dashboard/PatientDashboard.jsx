@@ -12,153 +12,135 @@ const PatientDashboard = () => {
   const recentAppointments = appointments.filter(apt => new Date(apt.date) < new Date()).slice(0, 3);
 
   return (
-    <div className="container-fluid">
-      <div className="row mb-4">
-        <div className="col-12">
-          <h1 className="h3 mb-0">Welcome back, {user.name}!</h1>
-          <p className="text-muted">Manage your health appointments</p>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">Welcome back, {user.name}!</h1>
+        <p className="text-gray-600">Manage your health appointments</p>
       </div>
 
       {/* Stats Cards */}
-      <div className="row mb-4">
-        <div className="col-md-3 mb-3">
-          <div className="card bg-primary text-white">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <Calendar size={40} className="me-3" />
-                <div>
-                  <h4 className="mb-0">{upcomingAppointments.length}</h4>
-                  <small>Upcoming Appointments</small>
-                </div>
-              </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="bg-blue-600 text-white p-6 rounded-lg">
+          <div className="flex items-center">
+            <Calendar size={40} className="mr-4" />
+            <div>
+              <h4 className="text-2xl font-bold mb-1">{upcomingAppointments.length}</h4>
+              <p className="text-blue-100">Upcoming Appointments</p>
             </div>
           </div>
         </div>
-        <div className="col-md-3 mb-3">
-          <div className="card bg-success text-white">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <Clock size={40} className="me-3" />
-                <div>
-                  <h4 className="mb-0">{appointments.length}</h4>
-                  <small>Total Appointments</small>
-                </div>
-              </div>
+        <div className="bg-green-600 text-white p-6 rounded-lg">
+          <div className="flex items-center">
+            <Clock size={40} className="mr-4" />
+            <div>
+              <h4 className="text-2xl font-bold mb-1">{appointments.length}</h4>
+              <p className="text-green-100">Total Appointments</p>
             </div>
           </div>
         </div>
-        <div className="col-md-3 mb-3">
-          <div className="card bg-warning text-white">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <Bell size={40} className="me-3" />
-                <div>
-                  <h4 className="mb-0">{reminders.length}</h4>
-                  <small>Active Reminders</small>
-                </div>
-              </div>
+        <div className="bg-yellow-600 text-white p-6 rounded-lg">
+          <div className="flex items-center">
+            <Bell size={40} className="mr-4" />
+            <div>
+              <h4 className="text-2xl font-bold mb-1">{reminders.length}</h4>
+              <p className="text-yellow-100">Active Reminders</p>
             </div>
           </div>
         </div>
-        <div className="col-md-3 mb-3">
-          <div className="card bg-info text-white">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <UserCheck size={40} className="me-3" />
-                <div>
-                  <h4 className="mb-0">{mockDoctors.length}</h4>
-                  <small>Available Doctors</small>
-                </div>
-              </div>
+        <div className="bg-cyan-600 text-white p-6 rounded-lg">
+          <div className="flex items-center">
+            <UserCheck size={40} className="mr-4" />
+            <div>
+              <h4 className="text-2xl font-bold mb-1">{mockDoctors.length}</h4>
+              <p className="text-cyan-100">Available Doctors</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="row">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Upcoming Appointments */}
-        <div className="col-md-6 mb-4">
-          <div className="card">
-            <div className="card-header">
-              <h5 className="mb-0">Upcoming Appointments</h5>
-            </div>
-            <div className="card-body">
-              {upcomingAppointments.length > 0 ? (
-                <div className="list-group list-group-flush">
-                  {upcomingAppointments.map(apt => {
-                    const doctor = mockDoctors.find(d => d.id === apt.doctorId);
-                    return (
-                      <div key={apt.id} className="list-group-item px-0">
-                        <div className="d-flex justify-content-between align-items-center">
-                          <div>
-                            <h6 className="mb-1">{doctor?.name}</h6>
-                            <p className="mb-1 text-muted">{doctor?.specialization}</p>
-                            <small className="text-muted">
-                              {new Date(apt.date).toLocaleDateString()} at {apt.time}
-                            </small>
-                          </div>
-                          <span className={`badge ${apt.status === 'confirmed' ? 'bg-success' : 'bg-warning'}`}>
-                            {apt.status}
-                          </span>
+        <div className="bg-white rounded-lg shadow-sm">
+          <div className="p-6 border-b">
+            <h5 className="text-xl font-semibold">Upcoming Appointments</h5>
+          </div>
+          <div className="p-6">
+            {upcomingAppointments.length > 0 ? (
+              <div className="space-y-4">
+                {upcomingAppointments.map(apt => {
+                  const doctor = mockDoctors.find(d => d.id === apt.doctorId);
+                  return (
+                    <div key={apt.id} className="border-b border-gray-200 pb-4 last:border-b-0 last:pb-0">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h6 className="font-semibold mb-1">{doctor?.name}</h6>
+                          <p className="text-gray-600 mb-1">{doctor?.specialization}</p>
+                          <p className="text-sm text-gray-500">
+                            {new Date(apt.date).toLocaleDateString()} at {apt.time}
+                          </p>
                         </div>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${
+                          apt.status === 'confirmed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                        }`}>
+                          {apt.status}
+                        </span>
                       </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-muted mb-0">No upcoming appointments</p>
-              )}
-            </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-gray-500">No upcoming appointments</p>
+            )}
           </div>
         </div>
 
         {/* Recent Appointments */}
-        <div className="col-md-6 mb-4">
-          <div className="card">
-            <div className="card-header">
-              <h5 className="mb-0">Recent Appointments</h5>
-            </div>
-            <div className="card-body">
-              {recentAppointments.length > 0 ? (
-                <div className="list-group list-group-flush">
-                  {recentAppointments.map(apt => {
-                    const doctor = mockDoctors.find(d => d.id === apt.doctorId);
-                    return (
-                      <div key={apt.id} className="list-group-item px-0">
-                        <div className="d-flex justify-content-between align-items-center">
-                          <div>
-                            <h6 className="mb-1">{doctor?.name}</h6>
-                            <p className="mb-1 text-muted">{doctor?.specialization}</p>
-                            <small className="text-muted">
-                              {new Date(apt.date).toLocaleDateString()} at {apt.time}
-                            </small>
-                          </div>
-                          <span className="badge bg-secondary">Completed</span>
+        <div className="bg-white rounded-lg shadow-sm">
+          <div className="p-6 border-b">
+            <h5 className="text-xl font-semibold">Recent Appointments</h5>
+          </div>
+          <div className="p-6">
+            {recentAppointments.length > 0 ? (
+              <div className="space-y-4">
+                {recentAppointments.map(apt => {
+                  const doctor = mockDoctors.find(d => d.id === apt.doctorId);
+                  return (
+                    <div key={apt.id} className="border-b border-gray-200 pb-4 last:border-b-0 last:pb-0">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h6 className="font-semibold mb-1">{doctor?.name}</h6>
+                          <p className="text-gray-600 mb-1">{doctor?.specialization}</p>
+                          <p className="text-sm text-gray-500">
+                            {new Date(apt.date).toLocaleDateString()} at {apt.time}
+                          </p>
                         </div>
+                        <span className="px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                          Completed
+                        </span>
                       </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-muted mb-0">No recent appointments</p>
-              )}
-            </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-gray-500">No recent appointments</p>
+            )}
           </div>
         </div>
       </div>
 
       {/* Active Reminders */}
       {reminders.length > 0 && (
-        <div className="row">
-          <div className="col-12">
-            <div className="card">
-              <div className="card-header">
-                <h5 className="mb-0">Active Reminders</h5>
-              </div>
-              <div className="card-body">
-                <div className="alert alert-warning">
-                  <Bell size={20} className="me-2" />
+        <div className="mt-8">
+          <div className="bg-white rounded-lg shadow-sm">
+            <div className="p-6 border-b">
+              <h5 className="text-xl font-semibold">Active Reminders</h5>
+            </div>
+            <div className="p-6">
+              <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded flex items-center">
+                <Bell size={20} className="mr-2" />
+                <div>
                   <strong>Reminder:</strong> {reminders[0].message}
                 </div>
               </div>

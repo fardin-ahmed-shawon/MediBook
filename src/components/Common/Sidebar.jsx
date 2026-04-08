@@ -54,22 +54,22 @@ const Sidebar = () => {
   };
 
   return (
-    <div className="bg-white border-end vh-100" style={{ width: '250px' }}>
-      <div className="p-3 border-bottom">
-        <h5 className="mb-0 text-primary">Navigation</h5>
+    <div className="bg-white border-r border-gray-200 h-screen w-64">
+      <div className="p-4 border-b border-gray-200">
+        <h5 className="text-lg font-semibold text-blue-600">Navigation</h5>
       </div>
-      <nav className="nav nav-pills flex-column p-2">
+      <nav className="p-2 space-y-1">
         {getMenuItems().map((item, index) => (
           <NavLink
             key={index}
             to={item.path}
             className={({ isActive }) =>
-              `nav-link d-flex align-items-center py-2 px-3 mb-1 rounded ${
-                isActive ? 'active bg-primary text-white' : 'text-dark'
+              `flex items-center py-2 px-3 rounded-lg transition-colors ${
+                isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'
               }`
             }
           >
-            <span className="me-3">{item.icon}</span>
+            <span className="mr-3">{item.icon}</span>
             {item.label}
           </NavLink>
         ))}

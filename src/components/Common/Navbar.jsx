@@ -6,49 +6,29 @@ const Navbar = () => {
   const { user, logout } = useAuth();
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom px-4">
-      <div className="container-fluid">
-        <span className="navbar-brand fw-bold text-primary mb-0 h1">MediBook</span>
+    <nav className="bg-white border-b border-gray-200 px-4 py-3">
+      <div className="flex justify-between items-center">
+        <span className="text-2xl font-bold text-blue-600">MediBook</span>
 
-        <div className="d-flex align-items-center">
-          <div className="dropdown me-3">
-            <button
-              className="btn btn-outline-secondary position-relative"
-              type="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
+        <div className="flex items-center space-x-4">
+          <div className="relative">
+            <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 relative">
               <Bell size={20} />
-              <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                 2
               </span>
             </button>
-            <ul className="dropdown-menu dropdown-menu-end">
-              <li><h6 className="dropdown-header">Notifications</h6></li>
-              <li><a className="dropdown-item" href="#">Appointment reminder</a></li>
-              <li><a className="dropdown-item" href="#">New message from doctor</a></li>
-              <li><hr className="dropdown-divider" /></li>
-              <li><a className="dropdown-item text-center" href="#">View all</a></li>
-            </ul>
           </div>
 
-          <div className="dropdown">
+          <div className="flex items-center space-x-2">
+            <User size={20} />
+            <span className="text-gray-700">{user?.name}</span>
             <button
-              className="btn btn-outline-secondary d-flex align-items-center"
-              type="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
+              onClick={logout}
+              className="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm"
             >
-              <User size={20} className="me-2" />
-              {user?.name}
+              Logout
             </button>
-            <ul className="dropdown-menu dropdown-menu-end">
-              <li><h6 className="dropdown-header">{user?.name}</h6></li>
-              <li><a className="dropdown-item" href="#">Profile</a></li>
-              <li><a className="dropdown-item" href="#">Settings</a></li>
-              <li><hr className="dropdown-divider" /></li>
-              <li><a className="dropdown-item" href="#" onClick={logout}>Logout</a></li>
-            </ul>
           </div>
         </div>
       </div>

@@ -15,9 +15,9 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="d-flex justify-content-center align-items-center min-vh-100">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" role="status">
+          <span className="sr-only">Loading...</span>
         </div>
       </div>
     );
@@ -28,9 +28,9 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="d-flex">
+    <div className="flex">
       <Sidebar />
-      <div className="flex-grow-1">
+      <div className="flex-1">
         <Navbar />
         <main className="p-4">
           <Routes>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { mockUsers, mockDoctors, mockAppointments } from '../../utils/mockData';
-import { Users, UserCheck, Calendar, BarChart3 } from 'lucide-react';
+import { Users, UserCheck, Calendar, BarChart3, CheckCircle, AlertCircle } from 'lucide-react';
 
 const AdminDashboard = () => {
   const totalUsers = mockUsers.length;
@@ -9,178 +9,184 @@ const AdminDashboard = () => {
   const pendingAppointments = mockAppointments.filter(apt => apt.status === 'pending').length;
 
   return (
-    <div className="container-fluid">
-      <div className="row mb-4">
-        <div className="col-12">
-          <h1 className="h3 mb-0">Admin Dashboard</h1>
-          <p className="text-muted">System overview and management</p>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
+        <p className="text-gray-600">System overview and management</p>
       </div>
 
       {/* Stats Cards */}
-      <div className="row mb-4">
-        <div className="col-md-3 mb-3">
-          <div className="card bg-primary text-white">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <Users size={40} className="me-3" />
-                <div>
-                  <h4 className="mb-0">{totalUsers}</h4>
-                  <small>Total Users</small>
-                </div>
-              </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="bg-blue-600 text-white rounded-lg shadow-md p-6">
+          <div className="flex items-center">
+            <Users size={40} className="mr-3" />
+            <div>
+              <h4 className="text-2xl font-bold mb-0">{totalUsers}</h4>
+              <small className="text-blue-100">Total Users</small>
             </div>
           </div>
         </div>
-        <div className="col-md-3 mb-3">
-          <div className="card bg-success text-white">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <UserCheck size={40} className="me-3" />
-                <div>
-                  <h4 className="mb-0">{totalDoctors}</h4>
-                  <small>Total Doctors</small>
-                </div>
-              </div>
+        <div className="bg-green-600 text-white rounded-lg shadow-md p-6">
+          <div className="flex items-center">
+            <UserCheck size={40} className="mr-3" />
+            <div>
+              <h4 className="text-2xl font-bold mb-0">{totalDoctors}</h4>
+              <small className="text-green-100">Total Doctors</small>
             </div>
           </div>
         </div>
-        <div className="col-md-3 mb-3">
-          <div className="card bg-info text-white">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <Calendar size={40} className="me-3" />
-                <div>
-                  <h4 className="mb-0">{totalAppointments}</h4>
-                  <small>Total Appointments</small>
-                </div>
-              </div>
+        <div className="bg-indigo-600 text-white rounded-lg shadow-md p-6">
+          <div className="flex items-center">
+            <Calendar size={40} className="mr-3" />
+            <div>
+              <h4 className="text-2xl font-bold mb-0">{totalAppointments}</h4>
+              <small className="text-indigo-100">Total Appointments</small>
             </div>
           </div>
         </div>
-        <div className="col-md-3 mb-3">
-          <div className="card bg-warning text-white">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <BarChart3 size={40} className="me-3" />
-                <div>
-                  <h4 className="mb-0">{pendingAppointments}</h4>
-                  <small>Pending Appointments</small>
-                </div>
-              </div>
+        <div className="bg-yellow-600 text-white rounded-lg shadow-md p-6">
+          <div className="flex items-center">
+            <BarChart3 size={40} className="mr-3" />
+            <div>
+              <h4 className="text-2xl font-bold mb-0">{pendingAppointments}</h4>
+              <small className="text-yellow-100">Pending Appointments</small>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="row">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Users */}
-        <div className="col-md-6 mb-4">
-          <div className="card">
-            <div className="card-header">
-              <h5 className="mb-0">Recent Users</h5>
-            </div>
-            <div className="card-body">
-              <div className="list-group list-group-flush">
-                {mockUsers.slice(0, 5).map(user => (
-                  <div key={user.id} className="list-group-item px-0">
-                    <div className="d-flex justify-content-between align-items-center">
-                      <div>
-                        <h6 className="mb-1">{user.name}</h6>
-                        <p className="mb-1 text-muted">{user.email}</p>
-                        <small className="text-muted">{user.role}</small>
-                      </div>
-                      <span className={`badge ${user.role === 'patient' ? 'bg-primary' : user.role === 'doctor' ? 'bg-success' : 'bg-secondary'}`}>
-                        {user.role}
-                      </span>
-                    </div>
+        <div className="bg-white rounded-lg shadow-md">
+          <div className="p-6 border-b border-gray-200">
+            <h5 className="text-lg font-semibold">Recent Users</h5>
+          </div>
+          <div className="p-6">
+            <div className="space-y-4">
+              {mockUsers.slice(0, 5).map(user => (
+                <div key={user.id} className="flex justify-between items-center">
+                  <div>
+                    <h6 className="text-base font-medium">{user.name}</h6>
+                    <p className="text-sm text-gray-600">{user.email}</p>
+                    <small className="text-xs text-gray-500">{user.role}</small>
                   </div>
-                ))}
-              </div>
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                    user.role === 'patient' ? 'bg-blue-100 text-blue-800' :
+                    user.role === 'doctor' ? 'bg-green-100 text-green-800' :
+                    'bg-gray-100 text-gray-800'
+                  }`}>
+                    {user.role}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Recent Appointments */}
-        <div className="col-md-6 mb-4">
-          <div className="card">
-            <div className="card-header">
-              <h5 className="mb-0">Recent Appointments</h5>
-            </div>
-            <div className="card-body">
-              <div className="list-group list-group-flush">
-                {mockAppointments.slice(0, 5).map(apt => {
-                  const doctor = mockDoctors.find(d => d.id === apt.doctorId);
-                  const patient = mockUsers.find(u => u.id === apt.patientId);
-                  return (
-                    <div key={apt.id} className="list-group-item px-0">
-                      <div className="d-flex justify-content-between align-items-center">
-                        <div>
-                          <h6 className="mb-1">{patient?.name} → {doctor?.name}</h6>
-                          <p className="mb-1 text-muted">{apt.type}</p>
-                          <small className="text-muted">
-                            {new Date(apt.date).toLocaleDateString()} at {apt.time}
-                          </small>
-                        </div>
-                        <span className={`badge ${apt.status === 'confirmed' ? 'bg-success' : 'bg-warning'}`}>
-                          {apt.status}
-                        </span>
-                      </div>
+        <div className="bg-white rounded-lg shadow-md">
+          <div className="p-6 border-b border-gray-200">
+            <h5 className="text-lg font-semibold">Recent Appointments</h5>
+          </div>
+          <div className="p-6">
+            <div className="space-y-4">
+              {mockAppointments.slice(0, 5).map(apt => {
+                const doctor = mockDoctors.find(d => d.id === apt.doctorId);
+                const patient = mockUsers.find(u => u.id === apt.patientId);
+                return (
+                  <div key={apt.id} className="flex justify-between items-center">
+                    <div>
+                      <h6 className="text-base font-medium">{patient?.name} → {doctor?.name}</h6>
+                      <p className="text-sm text-gray-600">{apt.type}</p>
+                      <small className="text-xs text-gray-500">
+                        {new Date(apt.date).toLocaleDateString()} at {apt.time}
+                      </small>
                     </div>
-                  );
-                })}
-              </div>
+                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                      apt.status === 'confirmed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {apt.status}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       </div>
 
       {/* System Status */}
-      <div className="row">
-        <div className="col-12">
-          <div className="card">
-            <div className="card-header">
-              <h5 className="mb-0">System Status</h5>
-            </div>
-            <div className="card-body">
-              <div className="row">
-                <div className="col-md-3">
-                  <div className="text-center">
-                    <div className="text-success mb-2">
-                      <i className="fas fa-circle fa-2x"></i>
-                    </div>
-                    <h6>Database</h6>
-                    <small className="text-muted">Connected</small>
-                  </div>
+      <div className="mt-8">
+        <div className="bg-white rounded-lg shadow-md">
+          <div className="p-6 border-b border-gray-200">
+            <h5 className="text-lg font-semibold">System Status</h5>
+          </div>
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="text-center">
+                <div className="text-green-500 mb-2">
+                  <CheckCircle size={32} />
                 </div>
-                <div className="col-md-3">
-                  <div className="text-center">
-                    <div className="text-success mb-2">
-                      <i className="fas fa-circle fa-2x"></i>
-                    </div>
-                    <h6>API Services</h6>
-                    <small className="text-muted">Running</small>
-                  </div>
-                </div>
-                <div className="col-md-3">
-                  <div className="text-center">
-                    <div className="text-success mb-2">
-                      <i className="fas fa-circle fa-2x"></i>
-                    </div>
-                    <h6>Email Service</h6>
-                    <small className="text-muted">Active</small>
-                  </div>
-                </div>
-                <div className="col-md-3">
-                  <div className="text-center">
-                    <div className="text-warning mb-2">
-                      <i className="fas fa-circle fa-2x"></i>
-                    </div>
-                    <h6>Reminders</h6>
-                    <small className="text-muted">Pending Setup</small>
-                  </div>
-                </div>
+                <h6 className="text-base font-medium">Database</h6>
+                <small className="text-sm text-gray-600">Connected</small>
               </div>
+              <div className="text-center">
+                <div className="text-green-500 mb-2">
+                  <CheckCircle size={32} />
+                </div>
+                <h6 className="text-base font-medium">API Services</h6>
+                <small className="text-sm text-gray-600">Running</small>
+              </div>
+              <div className="text-center">
+                <div className="text-green-500 mb-2">
+                  <CheckCircle size={32} />
+                </div>
+                <h6 className="text-base font-medium">Email Service</h6>
+                <small className="text-sm text-gray-600">Active</small>
+              </div>
+              <div className="text-center">
+                <div className="text-yellow-500 mb-2">
+                  <AlertCircle size={32} />
+                </div>
+                <h6 className="text-base font-medium">Reminders</h6>
+                <small className="text-sm text-gray-600">Pending Setup</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Admin Controls */}
+      <div className="mt-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-lg shadow-md">
+            <div className="p-6 border-b border-gray-200">
+              <h5 className="text-lg font-semibold">Manage Doctors</h5>
+            </div>
+            <div className="p-6">
+              <p className="text-gray-600 mb-4">Add, edit, or remove doctors</p>
+              <button className="w-full bg-blue-600 text-white py-2 rounded-lg mb-2 hover:bg-blue-700 transition">Add New Doctor</button>
+              <button className="w-full border-2 border-blue-600 text-blue-600 py-2 rounded-lg hover:bg-blue-50 transition">View All Doctors</button>
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow-md">
+            <div className="p-6 border-b border-gray-200">
+              <h5 className="text-lg font-semibold">Manage Patients</h5>
+            </div>
+            <div className="p-6">
+              <p className="text-gray-600 mb-4">View and manage patient accounts</p>
+              <button className="w-full bg-green-600 text-white py-2 rounded-lg mb-2 hover:bg-green-700 transition">View All Patients</button>
+              <button className="w-full border-2 border-green-600 text-green-600 py-2 rounded-lg hover:bg-green-50 transition">Patient Reports</button>
+            </div>
+          </div>
+          <div className="bg-white rounded-lg shadow-md">
+            <div className="p-6 border-b border-gray-200">
+              <h5 className="text-lg font-semibold">Appointment Management</h5>
+            </div>
+            <div className="p-6">
+              <p className="text-gray-600 mb-4">Oversee all appointments</p>
+              <button className="w-full bg-indigo-600 text-white py-2 rounded-lg mb-2 hover:bg-indigo-700 transition">View All Appointments</button>
+              <button className="w-full border-2 border-indigo-600 text-indigo-600 py-2 rounded-lg hover:bg-indigo-50 transition">Cancel Appointments</button>
             </div>
           </div>
         </div>
