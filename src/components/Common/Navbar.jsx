@@ -22,7 +22,7 @@ const Navbar = () => {
 
           <div className="flex items-center space-x-2">
             <User size={20} />
-            <span className="text-gray-700">{user?.name}</span>
+            <span className="text-gray-700">{user?.full_name || user?.name}</span>
             <button
               onClick={logout}
               className="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 text-sm"

@@ -7,8 +7,11 @@ import AdminDashboard from '../components/Dashboard/AdminDashboard';
 import BookAppointment from '../components/Appointments/BookAppointment';
 import AppointmentList from '../components/Appointments/AppointmentList';
 import ReminderList from '../components/Common/ReminderList';
+import DoctorSetup from '../components/Doctor/DoctorSetup';
+import AvailabilitySchedule from '../components/Doctor/AvailabilitySchedule';
 import Navbar from '../components/Common/Navbar';
 import Sidebar from '../components/Common/Sidebar';
+import { mockAppointments, mockDoctors, getDoctorByUserId } from '../utils/mockData';
 
 const Dashboard = () => {
   const { isAuthenticated, user, loading } = useAuth();
@@ -27,34 +30,49 @@ const Dashboard = () => {
     return <Navigate to="/login" replace />;
   }
 
+  const userRole = user?.role || user?.user_type;
+
+  // Get doctor's first appointment setup for schedule management
+  const doctorInfo = userRole === 'doctor' ? getDoctorByUserId(user?.id) : null;
+  const doctorAppointmentId = doctorInfo ? mockAppointments.find(apt => apt.doctor_user_id === user?.id)?.id : null;
+
   return (
     <div className="flex">
       <Sidebar />
       <div className="flex-1">
         <Navbar />
-        <main className="p-4">
+        <main className="p-4 bg-gray-50 min-h-screen">
           <Routes>
             <Route
               path="/"
               element={
-                user.role === 'patient' ? <PatientDashboard /> :
-                user.role === 'doctor' ? <DoctorDashboard /> :
-                user.role === 'admin' ? <AdminDashboard /> :
+                userRole === 'patient' ? <PatientDashboard /> :
+                userRole === 'doctor' ? <DoctorDashboard /> :
+                userRole === 'admin' ? <AdminDashboard /> :
                 <Navigate to="/login" replace />
               }
             />
-            {user.role === 'patient' && (
+            {userRole === 'patient' && (
               <>
                 <Route path="/book" element={<BookAppointment />} />
                 <Route path="/appointments" element={<AppointmentList />} />
                 <Route path="/reminders" element={<ReminderList />} />
               </>
             )}
-            {user.role === 'doctor' && (
-              <Route path="/appointments" element={<AppointmentList />} />
+            {userRole === 'doctor' && (
+              <>
+                <Route path="/setup" element={<DoctorSetup />} />
+                <Route path="/schedule" element={<AvailabilitySchedule appointmentId={doctorAppointmentId} />} />
+                <Route path="/appointments" element={<AppointmentList />} />
+              </>
             )}
-            {user.role === 'admin' && (
-              <Route path="/appointments" element={<AppointmentList />} />
+            {userRole === 'admin' && (
+              <>
+                <Route path="/users" element={<AdminDashboard />} />
+                <Route path="/doctors" element={<AdminDashboard />} />
+                <Route path="/appointments" element={<AppointmentList />} />
+                <Route path="/settings" element={<AdminDashboard />} />
+              </>
             )}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>

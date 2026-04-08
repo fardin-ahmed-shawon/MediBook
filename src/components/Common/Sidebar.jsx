@@ -9,7 +9,9 @@ import {
   BarChart3,
   UserCheck,
   FileText,
-  Bell
+  Bell,
+  Stethoscope,
+  MapPin
 } from 'lucide-react';
 
 const Sidebar = () => {
@@ -24,10 +26,10 @@ const Sidebar = () => {
   ];
 
   const doctorMenu = [
-    { path: '/dashboard', icon: <Calendar size={20} />, label: 'Dashboard' },
-    { path: '/dashboard/schedule', icon: <Clock size={20} />, label: 'My Schedule' },
+    { path: '/dashboard', icon: <BarChart3 size={20} />, label: 'Dashboard' },
+    { path: '/dashboard/setup', icon: <Stethoscope size={20} />, label: 'Appointment Setup' },
+    { path: '/dashboard/schedule', icon: <MapPin size={20} />, label: 'Availability' },
     { path: '/dashboard/appointments', icon: <Users size={20} />, label: 'Patient Appointments' },
-    { path: '/dashboard/availability', icon: <UserCheck size={20} />, label: 'Set Availability' },
     { path: '/dashboard/profile', icon: <FileText size={20} />, label: 'Profile' }
   ];
 
@@ -41,7 +43,7 @@ const Sidebar = () => {
   ];
 
   const getMenuItems = () => {
-    switch (user?.role) {
+    switch (user?.role || user?.user_type) {
       case 'patient':
         return patientMenu;
       case 'doctor':
@@ -54,9 +56,12 @@ const Sidebar = () => {
   };
 
   return (
-    <div className="bg-white border-r border-gray-200 h-screen w-64">
+    <div className="bg-white border-r border-gray-200 h-screen w-64 overflow-y-auto">
       <div className="p-4 border-b border-gray-200">
-        <h5 className="text-lg font-semibold text-blue-600">Navigation</h5>
+        <h5 className="text-lg font-semibold text-blue-600 flex items-center gap-2">
+          <Stethoscope size={20} />
+          MediBook
+        </h5>
       </div>
       <nav className="p-2 space-y-1">
         {getMenuItems().map((item, index) => (

@@ -1,29 +1,35 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { mockUsers } from '../utils/mockData';
+import {
+  mockUsers,
+  mockDoctors,
+  mockSpecializedCategories
+} from '../utils/mockData';
 import Swal from 'sweetalert2';
 import { Stethoscope, User, Users } from 'lucide-react';
 
 const Register = () => {
-  const [role, setRole] = useState('patient');
+  const [userType, setUserType] = useState('patient');
   const [formData, setFormData] = useState({
-    name: '',
+    full_name: '',
     email: '',
     phone: '',
     password: '',
     confirmPassword: '',
-    specialization: ''
+    specialization: '',
+    experience: ''
   });
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleRoleChange = (selectedRole) => {
-    setRole(selectedRole);
+  const handleUserTypeChange = (selectedType) => {
+    setUserType(selectedType);
     setFormData({
       ...formData,
-      specialization: selectedRole === 'doctor' ? formData.specialization : ''
+      specialization: selectedType === 'doctor' ? formData.specialization : '',
+      experience: selectedType === 'doctor' ? formData.experience : ''
     });
   };
 
@@ -56,7 +62,7 @@ const Register = () => {
       return;
     }
 
-    if (role === 'doctor' && !formData.specialization) {
+    if (userType === 'doctor' && !formData.specialization) {
       Swal.fire({
         icon: 'error',
         title: 'Specialization Required',
@@ -79,39 +85,50 @@ const Register = () => {
           title: 'Email Already Exists',
           text: 'An account with this email already exists'
         });
+        setLoading(false);
         return;
       }
 
       // Create new user
+      const newUserId = Math.max(...mockUsers.map(u => u.id)) + 1;
       const newUser = {
-        id: mockUsers.length + 1,
-        name: formData.name,
+        id: newUserId,
+        full_name: formData.full_name,
         email: formData.email,
-        password: formData.password,
-        role: role,
+        password_hashed: formData.password,
+        user_type: userType,
         phone: formData.phone,
-        ...(role === 'doctor' && {
-          specialization: formData.specialization,
-          experience: 0,
-          rating: 0,
-          availability: []
-        }),
-        ...(role === 'patient' && {
-          dateOfBirth: '',
-          medicalHistory: ''
-        })
+        created_at: new Date().toISOString().split('T')[0]
       };
 
-      // Add to mock data (in real app, this would be an API call)
+      // Add to mock data
       mockUsers.push(newUser);
 
-      const { password, ...userWithoutPassword } = newUser;
+      // If doctor, also create doctor record
+      if (userType === 'doctor') {
+        const specialty = mockSpecializedCategories.find(
+          cat => cat.name === formData.specialization
+        );
+
+        const newDoctorId = Math.max(...mockDoctors.map(d => d.id), 0) + 1;
+        const newDoctor = {
+          id: newDoctorId,
+          user_id: newUserId,
+          specialized_area: specialty?.id || 1,
+          years_of_experience: parseInt(formData.experience) || 0
+        };
+        mockDoctors.push(newDoctor);
+      }
+
+      const { password_hashed, ...userWithoutPassword } = newUser;
+      // Add user_type for backward compatibility
+      userWithoutPassword.role = userType;
       login(userWithoutPassword);
 
       Swal.fire({
         icon: 'success',
         title: 'Account Created!',
-        text: `Welcome to MediBook, ${formData.name}!`,
+        text: `Welcome to MediBook, ${formData.full_name}!`,
         timer: 2000,
         showConfirmButton: false
       });
@@ -138,25 +155,29 @@ const Register = () => {
             <p className="text-gray-600">Join MediBook as a Patient or Doctor</p>
           </div>
 
-          {/* Role Selection */}
+          {/* User Type Selection */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div
-              className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${role === 'patient' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
-              onClick={() => handleRoleChange('patient')}
+              className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${userType === 'patient' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
+              onClick={() => handleUserTypeChange('patient')}
             >
               <div className="text-center">
-                <User size={32} className={`mb-2 ${role === 'patient' ? 'text-blue-600' : 'text-gray-400'}`} />
-                <h6 className={`font-semibold ${role === 'patient' ? 'text-blue-600' : 'text-gray-600'}`}>Patient</h6>
+                <User size={32} className={`mb-2 mx-auto ${userType === 'patient' ? 'text-blue-600' : 'text-gray-400'}`} />
+                <h6 className={`font-semibold ${userType === 'patient' ? 'text-blue-600' : 'text-gray-600'}`}>
+                  Patient
+                </h6>
                 <small className="text-gray-500">Book appointments</small>
               </div>
             </div>
             <div
-              className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${role === 'doctor' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
-              onClick={() => handleRoleChange('doctor')}
+              className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${userType === 'doctor' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
+              onClick={() => handleUserTypeChange('doctor')}
             >
               <div className="text-center">
-                <Users size={32} className={`mb-2 ${role === 'doctor' ? 'text-blue-600' : 'text-gray-400'}`} />
-                <h6 className={`font-semibold ${role === 'doctor' ? 'text-blue-600' : 'text-gray-600'}`}>Doctor</h6>
+                <Users size={32} className={`mb-2 mx-auto ${userType === 'doctor' ? 'text-blue-600' : 'text-gray-400'}`} />
+                <h6 className={`font-semibold ${userType === 'doctor' ? 'text-blue-600' : 'text-gray-600'}`}>
+                  Doctor
+                </h6>
                 <small className="text-gray-500">Manage patients</small>
               </div>
             </div>
@@ -165,13 +186,15 @@ const Register = () => {
           <form onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 mb-1">
+                  Full Name
+                </label>
                 <input
                   type="text"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  id="name"
-                  name="name"
-                  value={formData.name}
+                  id="full_name"
+                  name="full_name"
+                  value={formData.full_name}
                   onChange={handleChange}
                   placeholder="Enter your full name"
                   required
@@ -179,7 +202,9 @@ const Register = () => {
               </div>
 
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+                  Phone Number
+                </label>
                 <input
                   type="tel"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -194,7 +219,9 @@ const Register = () => {
             </div>
 
             <div className="mb-4">
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                Email Address
+              </label>
               <input
                 type="email"
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -207,35 +234,52 @@ const Register = () => {
               />
             </div>
 
-            {role === 'doctor' && (
-              <div className="mb-4">
-                <label htmlFor="specialization" className="block text-sm font-medium text-gray-700 mb-1">Specialization</label>
-                <select
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  id="specialization"
-                  name="specialization"
-                  value={formData.specialization}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select your specialization</option>
-                  <option value="Cardiology">Cardiology</option>
-                  <option value="Dermatology">Dermatology</option>
-                  <option value="Pediatrics">Pediatrics</option>
-                  <option value="Orthopedics">Orthopedics</option>
-                  <option value="Neurology">Neurology</option>
-                  <option value="Gynecology">Gynecology</option>
-                  <option value="Dentistry">Dentistry</option>
-                  <option value="Psychiatry">Psychiatry</option>
-                  <option value="Ophthalmology">Ophthalmology</option>
-                  <option value="General Medicine">General Medicine</option>
-                </select>
+            {userType === 'doctor' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label htmlFor="specialization" className="block text-sm font-medium text-gray-700 mb-1">
+                    Specialization
+                  </label>
+                  <select
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    id="specialization"
+                    name="specialization"
+                    value={formData.specialization}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select your specialization</option>
+                    {mockSpecializedCategories.map(category => (
+                      <option key={category.id} value={category.name}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="experience" className="block text-sm font-medium text-gray-700 mb-1">
+                    Years of Experience
+                  </label>
+                  <input
+                    type="number"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    id="experience"
+                    name="experience"
+                    value={formData.experience}
+                    onChange={handleChange}
+                    placeholder="0"
+                    min="0"
+                  />
+                </div>
               </div>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+                  Password
+                </label>
                 <input
                   type="password"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -249,7 +293,9 @@ const Register = () => {
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
+                  Confirm Password
+                </label>
                 <input
                   type="password"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -265,22 +311,27 @@ const Register = () => {
 
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
+              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4 font-medium"
               disabled={loading}
             >
               {loading ? (
                 <>
-                  <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></span>
+                  <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2 inline-block"></span>
                   Creating Account...
                 </>
               ) : (
-                `Create ${role === 'doctor' ? 'Doctor' : 'Patient'} Account`
+                `Create ${userType === 'doctor' ? 'Doctor' : 'Patient'} Account`
               )}
             </button>
           </form>
 
           <div className="text-center">
-            <p className="text-sm text-gray-600">Already have an account? <Link to="/login" className="text-blue-600 hover:text-blue-800">Sign In</Link></p>
+            <p className="text-sm text-gray-600">
+              Already have an account?{' '}
+              <Link to="/login" className="text-blue-600 hover:text-blue-800 font-medium">
+                Sign In
+              </Link>
+            </p>
           </div>
         </div>
       </div>

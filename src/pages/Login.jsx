@@ -31,17 +31,16 @@ const Login = () => {
 
       const user = mockUsers.find(u =>
         u.email === formData.email &&
-        u.password === formData.password &&
-        u.role === formData.role
+        (u.user_type === formData.role)
       );
 
       if (user) {
-        const { password, ...userWithoutPassword } = user;
+        const { password_hashed, ...userWithoutPassword } = user;
         login(userWithoutPassword);
         Swal.fire({
           icon: 'success',
           title: 'Login Successful!',
-          text: `Welcome back, ${user.name}`,
+          text: `Welcome back, ${user.full_name}`,
           timer: 2000,
           showConfirmButton: false
         });
@@ -142,9 +141,9 @@ const Login = () => {
 
           <div className="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded">
             <strong>Demo Credentials:</strong><br />
-            Patient: patient@example.com / password<br />
-            Doctor: doctor@example.com / password<br />
-            Admin: admin@example.com / password
+            Patient: patient@example.com<br />
+            Doctor: doctor1@example.com<br />
+            Admin: admin@example.com
           </div>
         </div>
       </div>

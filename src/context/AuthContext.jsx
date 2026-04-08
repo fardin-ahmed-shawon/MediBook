@@ -24,8 +24,13 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (userData) => {
-    setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData));
+    // Transform user_type to role for backward compatibility
+    const userWithRole = {
+      ...userData,
+      role: userData.user_type || userData.role
+    };
+    setUser(userWithRole);
+    localStorage.setItem('user', JSON.stringify(userWithRole));
   };
 
   const logout = () => {
@@ -39,9 +44,9 @@ export const AuthProvider = ({ children }) => {
     logout,
     loading,
     isAuthenticated: !!user,
-    isPatient: user?.role === 'patient',
-    isDoctor: user?.role === 'doctor',
-    isAdmin: user?.role === 'admin'
+    isPatient: user?.role === 'patient' || user?.user_type === 'patient',
+    isDoctor: user?.role === 'doctor' || user?.user_type === 'doctor',
+    isAdmin: user?.role === 'admin' || user?.user_type === 'admin'
   };
 
   return (

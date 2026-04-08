@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { getAppointmentsByPatient, getAppointmentsByDoctor, mockDoctors, mockUsers } from '../../utils/mockData';
+import {
+  getBookedAppointmentsByPatient,
+  getBookedAppointmentsByDoctor,
+  getBookedAppointmentDetails,
+  mockBookedAppointments
+} from '../../utils/mockData';
 import { Calendar, Clock, User, MapPin } from 'lucide-react';
 
 const AppointmentList = () => {
@@ -8,193 +13,179 @@ const AppointmentList = () => {
   const [filter, setFilter] = useState('all'); // all, upcoming, past
 
   let appointments = [];
-  if (user.role === 'patient') {
-    appointments = getAppointmentsByPatient(user.id);
-  } else if (user.role === 'doctor') {
-    appointments = getAppointmentsByDoctor(user.id);
-  } else if (user.role === 'admin') {
-    appointments = []; // Admin would see all, but for now empty
+  if (user?.user_type === 'patient' || user?.role === 'patient') {
+    appointments = getBookedAppointmentsByPatient(user?.id);
+  } else if (user?.user_type === 'doctor' || user?.role === 'doctor') {
+    appointments = getBookedAppointmentsByDoctor(user?.id);
+  } else if (user?.user_type === 'admin' || user?.role === 'admin') {
+    appointments = mockBookedAppointments; // Admin sees all appointments
   }
 
   const filteredAppointments = appointments.filter(apt => {
-    const aptDate = new Date(apt.date);
+    const aptDate = new Date(apt.appointment_date);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     if (filter === 'upcoming') return aptDate >= today;
     if (filter === 'past') return aptDate < today;
     return true;
-  });
-
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case 'confirmed':
-        return <span className="badge bg-success">Confirmed</span>;
-      case 'pending':
-        return <span className="badge bg-warning">Pending</span>;
-      case 'cancelled':
-        return <span className="badge bg-danger">Cancelled</span>;
-      default:
-        return <span className="badge bg-secondary">{status}</span>;
-    }
-  };
+  }).sort((a, b) => new Date(b.appointment_date) - new Date(a.appointment_date));
 
   return (
-    <div className="container-fluid">
-      <div className="row mb-4">
-        <div className="col-12">
-          <div className="d-flex justify-content-between align-items-center">
-            <div>
-              <h4 className="mb-0">My Appointments</h4>
-              <p className="text-muted mb-0">Manage your scheduled appointments</p>
-            </div>
-            <div className="btn-group" role="group">
+    <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="mb-8">
+        <div className="flex justify-between items-start md:items-center flex-col md:flex-row gap-4">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-1">My Appointments</h2>
+            <p className="text-gray-600">Manage your scheduled appointments</p>
+          </div>
+          <div className="flex gap-2">
+            {['all', 'upcoming', 'past'].map(f => (
               <button
-                type="button"
-                className={`btn ${filter === 'all' ? 'btn-primary' : 'btn-outline-primary'}`}
-                onClick={() => setFilter('all')}
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  filter === f
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                }`}
               >
-                All
+                {f.charAt(0).toUpperCase() + f.slice(1)}
               </button>
-              <button
-                type="button"
-                className={`btn ${filter === 'upcoming' ? 'btn-primary' : 'btn-outline-primary'}`}
-                onClick={() => setFilter('upcoming')}
-              >
-                Upcoming
-              </button>
-              <button
-                type="button"
-                className={`btn ${filter === 'past' ? 'btn-primary' : 'btn-outline-primary'}`}
-                onClick={() => setFilter('past')}
-              >
-                Past
-              </button>
-            </div>
+            ))}
           </div>
         </div>
       </div>
 
-      <div className="row">
-        <div className="col-12">
-          {filteredAppointments.length > 0 ? (
-            <div className="card">
-              <div className="card-body p-0">
-                <div className="list-group list-group-flush">
-                  {filteredAppointments.map(apt => {
-                    const doctor = user.role === 'patient' ? mockDoctors.find(d => d.id === apt.doctorId) : null;
-                    const patient = user.role === 'doctor' ? mockUsers.find(u => u.id === apt.patientId) : null;
+      {filteredAppointments.length > 0 ? (
+        <div className="space-y-4">
+          {filteredAppointments.map(apt => {
+            const details = getBookedAppointmentDetails(apt.id);
+            const isPast = new Date(apt.appointment_date) < new Date();
 
-                    return (
-                      <div key={apt.id} className="list-group-item px-4 py-3">
-                        <div className="row align-items-center">
-                          <div className="col-md-2">
-                            <div className="d-flex align-items-center">
-                              <Calendar size={20} className="text-primary me-2" />
-                              <div>
-                                <div className="fw-bold">
-                                  {new Date(apt.date).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric'
-                                  })}
-                                </div>
-                                <small className="text-muted">
-                                  {new Date(apt.date).toLocaleDateString('en-US', { weekday: 'short' })}
-                                </small>
-                              </div>
-                            </div>
-                          </div>
+            return (
+              <div
+                key={apt.id}
+                className={`bg-white rounded-lg shadow p-6 border-l-4 ${
+                  isPast ? 'border-gray-400 opacity-75' : 'border-blue-600'
+                } hover:shadow-lg transition-shadow`}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {/* Date */}
+                  <div className="flex items-start gap-3">
+                    <Calendar size={20} className="text-blue-600 mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">Date & Time</p>
+                      <p className="font-semibold text-gray-900">
+                        {new Date(apt.appointment_date).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric'
+                        })}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {new Date(apt.appointment_date).toLocaleDateString('en-US', {
+                          weekday: 'short'
+                        })}
+                      </p>
+                    </div>
+                  </div>
 
-                          <div className="col-md-2">
-                            <div className="d-flex align-items-center">
-                              <Clock size={20} className="text-primary me-2" />
-                              <span>{apt.time}</span>
-                            </div>
-                          </div>
+                  {/* Time */}
+                  <div className="flex items-start gap-3">
+                    <Clock size={20} className="text-green-600 mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">Time Slot</p>
+                      <p className="font-semibold text-gray-900">
+                        {details?.schedule?.available_start_time || 'N/A'}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {details?.schedule?.appointment_duration_max} min
+                      </p>
+                    </div>
+                  </div>
 
-                          <div className="col-md-3">
-                            <div>
-                              {user.role === 'patient' ? (
-                                <>
-                                  <div className="fw-bold">Dr. {doctor?.name}</div>
-                                  <small className="text-muted">{doctor?.specialization}</small>
-                                </>
-                              ) : (
-                                <>
-                                  <div className="fw-bold">{patient?.name}</div>
-                                  <small className="text-muted">Patient</small>
-                                </>
-                              )}
-                            </div>
-                          </div>
+                  {/* Person */}
+                  <div className="flex items-start gap-3">
+                    <User size={20} className="text-purple-600 mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">
+                        {user?.user_type === 'patient' || user?.role === 'patient' ? 'Doctor' : 'Patient'}
+                      </p>
+                      <p className="font-semibold text-gray-900">
+                        {user?.user_type === 'patient' || user?.role === 'patient'
+                          ? details?.doctor?.full_name
+                          : details?.patient?.full_name}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {user?.user_type === 'patient' || user?.role === 'patient'
+                          ? `${details?.patient?.phone || 'N/A'}`
+                          : `${details?.patient?.phone || 'N/A'}`}
+                      </p>
+                    </div>
+                  </div>
 
-                          <div className="col-md-2">
-                            <div>
-                              <div className="fw-bold">{apt.type}</div>
-                              <small className="text-muted">Appointment</small>
-                            </div>
-                          </div>
+                  {/* Location */}
+                  <div className="flex items-start gap-3">
+                    <MapPin size={20} className="text-red-600 mt-1 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">Location</p>
+                      <p className="font-semibold text-gray-900">
+                        {details?.appointment?.hospital_name}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {details?.appointment?.chamber_location}
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-                          <div className="col-md-2">
-                            {getStatusBadge(apt.status)}
-                          </div>
+                {/* Status and Actions */}
+                <div className="mt-6 pt-4 border-t border-gray-200 flex items-center justify-between">
+                  <span
+                    className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                      isPast
+                        ? 'bg-gray-100 text-gray-700'
+                        : 'bg-blue-100 text-blue-700'
+                    }`}
+                  >
+                    {isPast ? 'Completed' : 'Scheduled'}
+                  </span>
 
-                          <div className="col-md-1">
-                            <div className="dropdown">
-                              <button
-                                className="btn btn-sm btn-outline-secondary dropdown-toggle"
-                                type="button"
-                                data-bs-toggle="dropdown"
-                              >
-                                Actions
-                              </button>
-                              <ul className="dropdown-menu">
-                                <li><a className="dropdown-item" href="#">View Details</a></li>
-                                {apt.status === 'confirmed' && new Date(apt.date) > new Date() && (
-                                  <li><a className="dropdown-item text-danger" href="#">Cancel</a></li>
-                                )}
-                                <li><a className="dropdown-item" href="#">Reschedule</a></li>
-                              </ul>
-                            </div>
-                          </div>
-                        </div>
-
-                        {apt.notes && (
-                          <div className="row mt-2">
-                            <div className="col-12">
-                              <small className="text-muted">
-                                <strong>Notes:</strong> {apt.notes}
-                              </small>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {!isPast && (
+                    <div className="flex gap-2">
+                      <button className="text-sm px-3 py-1 rounded border border-gray-300 text-gray-700 hover:bg-gray-50">
+                        Reschedule
+                      </button>
+                      <button className="text-sm px-3 py-1 rounded border border-red-300 text-red-700 hover:bg-red-50">
+                        Cancel
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="card">
-              <div className="card-body text-center py-5">
-                <Calendar size={48} className="text-muted mb-3" />
-                <h5 className="text-muted">No Appointments Found</h5>
-                <p className="text-muted mb-0">
-                  {filter === 'all'
-                    ? "You don't have any appointments yet."
-                    : `No ${filter} appointments found.`
-                  }
-                </p>
-                {user.role === 'patient' && (
-                  <a href="/dashboard/book" className="btn btn-primary mt-3">
-                    Book Your First Appointment
-                  </a>
-                )}
-              </div>
-            </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="bg-white rounded-lg shadow p-12 text-center">
+          <Calendar size={48} className="text-gray-400 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">No Appointments Found</h3>
+          <p className="text-gray-600 mb-6">
+            {filter === 'all'
+              ? "You don't have any appointments yet."
+              : `No ${filter} appointments found.`}
+          </p>
+          {(user?.user_type === 'patient' || user?.role === 'patient') && (
+            <a
+              href="/dashboard/book"
+              className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+            >
+              Book Your First Appointment
+            </a>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 };
